@@ -3,7 +3,7 @@
 This folder contains UI screenshots used by the main project README.
 
 - `landing_page.png`: homepage preview
-- `prediction.png`: wine-quality prediction form
+- `prediction.png`: prediction result with the good-wine chance
 - `glossary.png`: chemical glossary page
 - `science.png`: model explanation page
 

@@ -35,10 +35,10 @@ The trade-off is more false alarms: about 4 in 10 Good labels are wrong. The dat
 
 ## 📸 Application Preview
 
-The screenshots below show the main landing, prediction, glossary, and science explanation views.
+The screenshots below show the landing page, prediction result, glossary, and science explanation views.
 <p align="center">
   <img src="docs/screenshots/landing_page.png" alt="Landing Page" width="400">
-  <img src="docs/screenshots/prediction.png" alt="Prediction Interface" width="400">
+  <img src="docs/screenshots/prediction.png" alt="Prediction result showing a Good label and a 78% chance of a 7+ rating" width="400">
 </p>
 <p align="center">
   <img src="docs/screenshots/glossary.png" alt="Chemical Glossary" width="400">
