@@ -38,7 +38,7 @@ const Hero = ({ onGetStarted }) => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-charcoal-300 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed font-sans"
         >
-          Explore how chemical measurements relate to wine quality. Enter your sample readings to get a quality estimate from a Random Forest regression model.
+          Explore how chemical measurements relate to wine quality. Enter your sample readings to get an estimated quality score and the chance that tasters would rate the wine 7 or higher.
         </motion.p>
 
         <motion.div

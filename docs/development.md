@@ -36,7 +36,7 @@ presets through FastAPI, and verify their source data and dataset checksum.
 Frontend tests cover validation, API response compatibility, cancellation,
 timeouts, server errors, and reference-range warnings.
 
-The test requirements pin the data/ML packages to the environment used for the
+`requirements.txt` pins the data/ML packages to the environment used for the
 benchmark and bundled-model tests. Avoid casually upgrading scikit-learn for a
 serialized model; retrain and verify compatibility deliberately.
 

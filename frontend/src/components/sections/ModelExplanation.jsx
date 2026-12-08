@@ -13,7 +13,7 @@ const ModelExplanation = () => {
     {
       icon: <Cpu className="w-8 h-8" />,
       title: "Algorithm",
-      desc: "Uses a Random Forest Regressor to estimate a numerical quality score from chemical measurements and wine type.",
+      desc: "A Random Forest estimates the quality score. A separate Extra Trees classifier estimates the chance of a 7+ rating.",
       color: "text-wine-400"
     },
     {
@@ -86,9 +86,12 @@ const ModelExplanation = () => {
               The model is trained with scikit-learn and served through FastAPI. Predictions are estimates based on the training data, not a replacement for laboratory testing or sensory evaluation.
             </p>
           </div>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4">
             <div className="px-6 py-3 bg-white/10 rounded-xl text-white font-medium backdrop-blur-sm">
               Random Forest
+            </div>
+            <div className="px-6 py-3 bg-white/10 rounded-xl text-white font-medium backdrop-blur-sm">
+              Extra Trees
             </div>
             <div className="px-6 py-3 bg-white/10 rounded-xl text-white font-medium backdrop-blur-sm">
               UCI Dataset

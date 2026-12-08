@@ -47,5 +47,5 @@ higher. A separate Extra Trees classifier now decides the Good label:
 Run `python -m ml_pipeline.train_good_classifier` to reproduce it. The threshold
 finds the most good wines while keeping at least 60% precision in 5-fold grouped
 cross-validation on training rows. The saved model is fitted on training rows only,
-so `good-wine-report.json` describes the deployed file. The numerical score is
+so `frontend/src/data/good-wine-report.json` describes the deployed file. The numerical score is
 unchanged and still underestimates high-quality wines.

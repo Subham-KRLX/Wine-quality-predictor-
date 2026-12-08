@@ -17,7 +17,7 @@ from ml_pipeline.evaluate_model import ROOT, load_dataset, split_groups
 GOOD_RATING = 7
 MIN_PRECISION = 0.60
 MODEL_PATH = ROOT / 'backend/models/good_wine_classifier.pkl'
-REPORT_PATH = ROOT / 'docs/good-wine-report.json'
+REPORT_PATH = ROOT / 'frontend/src/data/good-wine-report.json'
 
 
 def label_metrics(actual, flagged):

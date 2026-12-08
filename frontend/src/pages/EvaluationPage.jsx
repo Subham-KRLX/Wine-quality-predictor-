@@ -1,5 +1,8 @@
 import React from 'react';
 import report from '../data/evaluation.json';
+import goodWine from '../data/good-wine-report.json';
+
+const percent = value => `${Math.round(value * 100)}%`;
 
 const EvaluationPage = () => (
   <div className="pt-32 pb-24 px-4">
@@ -9,7 +12,7 @@ const EvaluationPage = () => (
         <h1 className="text-3xl md:text-5xl font-bold">Model evaluation</h1>
         <p className="mt-4 text-charcoal-300 max-w-3xl leading-relaxed">
           A reproducible comparison on unseen samples. Models were selected using cross-validation,
-          then evaluated on a separate test set. This benchmark does not replace or measure the older hosted model.
+          then evaluated on a separate test set. The score benchmark does not replace or measure the older hosted score model.
         </p>
       </header>
 
@@ -55,6 +58,19 @@ const EvaluationPage = () => (
             <tbody>{report.test_results.find(row => row.name === report.selected).by_rating.map(row => <tr key={row.rating} className="border-b border-white/10"><th scope="row" className="p-3">{row.rating}</th><td className="p-3">{row.count}</td><td className="p-3">{row.mean_prediction.toFixed(2)}</td><td className="p-3">{row.mae.toFixed(3)}</td></tr>)}</tbody>
           </table>
         </div>
+      </section>
+
+      <section>
+        <h2 className="text-2xl font-bold mb-3">Finding good wines</h2>
+        <p className="text-charcoal-300 leading-relaxed">
+          The score model rarely predicts 7 or higher, so a separate Extra Trees classifier decides the Good label.
+          These results measure the saved classifier on test wines it never saw in training.
+        </p>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-5">
+          <div><dt className="text-sm text-charcoal-300">Good wines found (recall)</dt><dd className="text-2xl font-bold mt-1">{percent(goodWine.test.recall)} <span className="text-sm font-normal text-charcoal-300">{goodWine.test.correct} of {goodWine.test.good_wines}</span></dd></div>
+          <div><dt className="text-sm text-charcoal-300">Good labels that are correct (precision)</dt><dd className="text-2xl font-bold mt-1">{percent(goodWine.test.precision)} <span className="text-sm font-normal text-charcoal-300">{goodWine.test.correct} of {goodWine.test.labelled_good}</span></dd></div>
+        </dl>
+        <p className="mt-5 text-charcoal-300">A wine is labelled Good when its estimated chance is at least {percent(goodWine.threshold)}. That threshold was chosen on training data only.</p>
       </section>
 
       <footer className="pt-6 border-t border-white/15 text-sm text-charcoal-300 space-y-3">
