@@ -10,6 +10,7 @@ The backend reads serialized files from `backend/models/`. If those files are mi
 
 ```bash
 python ml_pipeline/train_model.py
+python -m ml_pipeline.train_good_classifier
 ```
 
 Keep generated model files, API schemas, and frontend form fields aligned whenever the input feature list changes.

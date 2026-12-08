@@ -5,7 +5,7 @@ import { Award, TrendingUp, Info } from 'lucide-react';
 const ResultSection = ({ result }) => {
   if (!result) return null;
 
-  const { quality_score, quality_label } = result;
+  const { quality_score, quality_label, good_probability } = result;
 
   const getColor = (label) => {
     if (!label) return 'text-white';
@@ -69,6 +69,34 @@ const ResultSection = ({ result }) => {
               <span>Exceptional</span>
             </div>
           </div>
+
+          {Number.isFinite(good_probability) && <div>
+            <div className="flex justify-between items-center gap-4 mb-4">
+              <span id="good-chance-label" className="text-white font-bold flex items-center gap-2">
+                <Award className="w-5 h-5 text-wine-400" />
+                Chance of a good wine (7+)
+              </span>
+              <span className="text-white text-2xl font-black">{Math.round(good_probability * 100)}%</span>
+            </div>
+            <div
+              role="meter"
+              aria-labelledby="good-chance-label"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(good_probability * 100)}
+              className="h-4 w-full bg-charcoal-900 rounded-full overflow-hidden p-1 border border-white/5"
+            >
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${good_probability * 100}%` }}
+                transition={{ duration: 1.5, ease: "easeOut" }}
+                className={`h-full rounded-full ${quality_label === 'Good' ? 'bg-green-500' : 'bg-amber-500'}`}
+              />
+            </div>
+            <p className="mt-2 text-xs text-charcoal-300">
+              A separate model estimates this chance. It decides the Good label, so a wine can be Good with a score below 7.
+            </p>
+          </div>}
 
           <div className="p-4 rounded-xl bg-charcoal-900/50 border border-white/5 flex gap-4">
             <Info className="w-6 h-6 text-cream-400 flex-shrink-0" />

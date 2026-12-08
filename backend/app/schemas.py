@@ -48,4 +48,5 @@ class WineFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     quality_score: float
     quality_label: str
+    good_probability: float = Field(..., ge=0, le=1, description="Estimated chance of a rating of 7 or higher")
     feature_importance: dict[str, float] = {}

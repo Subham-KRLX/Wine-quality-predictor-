@@ -31,5 +31,21 @@ for red and white wine. They are warnings, not chemical validity limits or proof
 that a combination is in distribution. Physical invalidity is checked separately.
 
 Do not promote a candidate without versioned model artifacts, serving compatibility
-checks and a deployment plan for both backend and frontend. No change here claims
-to resolve the known tendency to underestimate rare high-quality wines.
+checks and a deployment plan for both backend and frontend.
+
+## Good-wine classifier
+
+The score model underestimates high-quality wines. Retrained on the grouped split,
+the depth-10 Random Forest scored only 6 of 264 good test wines (rated 7+) at 7 or
+higher. A separate Extra Trees classifier now decides the Good label:
+
+| Method | Good wines found | Good labels that are correct |
+| --- | --- | --- |
+| Score of 7 or higher | 6 of 264 (2%) | 6 of 8 (75%) |
+| Classifier, threshold 0.39 | 154 of 264 (58%) | 154 of 251 (61%) |
+
+Run `python -m ml_pipeline.train_good_classifier` to reproduce it. The threshold
+finds the most good wines while keeping at least 60% precision in 5-fold grouped
+cross-validation on training rows. The saved model is fitted on training rows only,
+so `good-wine-report.json` describes the deployed file. The numerical score is
+unchanged and still underestimates high-quality wines.

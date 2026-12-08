@@ -30,9 +30,10 @@ def read_root():
 def predict_quality(features: WineFeatures):
     try:
         score = model.predict(features)
+        good_probability = model.good_probability(features)
 
-        # Determine label
-        if score >= 7:
+        # The score rarely reaches 7, so the classifier decides "Good".
+        if good_probability >= model.good_threshold:
             label = "Good"
         elif score >= 5:
             label = "Medium"
@@ -42,6 +43,7 @@ def predict_quality(features: WineFeatures):
         return PredictionResponse(
             quality_score=score,
             quality_label=label,
+            good_probability=good_probability,
             feature_importance=model.get_feature_importance()
         )
     except ModelUnavailableError as exc:

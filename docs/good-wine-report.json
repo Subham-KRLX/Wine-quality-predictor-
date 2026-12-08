@@ -1,0 +1,21 @@
+{
+  "good_rating": 7,
+  "min_precision": 0.6,
+  "threshold": 0.39,
+  "sklearn_version": "1.7.2",
+  "cross_validation": {
+    "good_wines": 1013,
+    "labelled_good": 878,
+    "correct": 527,
+    "precision": 0.6002277904328018,
+    "recall": 0.5202369200394866
+  },
+  "test": {
+    "good_wines": 264,
+    "labelled_good": 251,
+    "correct": 154,
+    "precision": 0.6135458167330677,
+    "recall": 0.5833333333333334
+  },
+  "test_average_precision": 0.6359056265420858
+}

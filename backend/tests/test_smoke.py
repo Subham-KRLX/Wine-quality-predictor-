@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 from fastapi.testclient import TestClient
-from backend.app.main import app
+from backend.app.main import app, model
 from backend.app.schemas import WineFeatures
 from ml_pipeline.evaluate_model import load_dataset
 
@@ -26,7 +26,7 @@ class SmokeTests(unittest.TestCase):
                 result = response.json()
                 self.assertGreaterEqual(result['quality_score'], 0)
                 self.assertLessEqual(result['quality_score'], 10)
-                expected_label = 'Good' if result['quality_score'] >= 7 else 'Medium' if result['quality_score'] >= 5 else 'Poor'
+                expected_label = 'Good' if result['good_probability'] >= model.good_threshold else 'Medium' if result['quality_score'] >= 5 else 'Poor'
                 self.assertEqual(result['quality_label'], expected_label)
                 self.assertEqual(len(result['feature_importance']), 12)
 

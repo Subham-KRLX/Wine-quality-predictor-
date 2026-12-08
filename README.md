@@ -56,7 +56,7 @@ The screenshots below show the main landing, prediction, glossary, and science e
 ### Backend
 - **Framework**: [FastAPI](https://fastapi.tiangolo.com/) (Python)
 - **ML Engine**: scikit-learn
-- **Inference**: Random Forest Classification
+- **Inference**: Random Forest regression for the score, Extra Trees classification for the Good label
 - **Deployment**: Render
 
 ### Machine Learning
@@ -114,6 +114,7 @@ pip install -r requirements.txt
 
 # Train the model (required for the first run)
 python ml_pipeline/train_model.py
+python -m ml_pipeline.train_good_classifier
 
 # Start the server
 uvicorn backend.app.main:app --reload
@@ -164,7 +165,7 @@ The primary prediction endpoint is:
 POST /predict
 ```
 
-The response includes the predicted `quality_score`, its `quality_label`, and the model's `feature_importance` values.
+The response includes the predicted `quality_score`, its `quality_label`, the `good_probability` (estimated chance of a 7+ rating), and the model's `feature_importance` values.
 
 Use the interactive FastAPI docs at `http://localhost:8000/docs` to test sample wine inputs during local development.
 
@@ -212,9 +213,12 @@ Use `type` as `0` for red wine and `1` for white wine.
 
 ### Quality Labels
 
-- **Good**: predicted score of 7 or higher
-- **Medium**: predicted score from 5 up to 7
-- **Poor**: predicted score below 5
+- **Good**: the classifier's estimated chance of a 7+ rating is at least 39%
+- **Medium**: not Good, with a predicted score of 5 or higher
+- **Poor**: not Good, with a predicted score below 5
+
+On 264 held-out good wines, the classifier finds 154 (58% recall), and 61% of its
+Good labels are correct. See [model evaluation](docs/model-evaluation.md).
 
 ---
 
