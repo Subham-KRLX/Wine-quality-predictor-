@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
+    "@react-three/fiber": "^8.18.0",
     "clsx": "^2.1.0",
     "framer-motion": "^11.0.3",
     "gsap": "^3.14.2",
@@ -22,7 +23,8 @@
     "react-hook-form": "^7.50.1",
     "react-router-dom": "^7.10.1",
     "recharts": "^2.12.0",
-    "tailwind-merge": "^2.2.1"
+    "tailwind-merge": "^2.2.1",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.56",

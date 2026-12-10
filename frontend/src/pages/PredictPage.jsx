@@ -5,6 +5,7 @@ import FeatureImportanceSection from '../components/sections/FeatureImportanceSe
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { requestPrediction } from '../lib/prediction';
+import SplitText from '../components/ui/SplitText';
 
 const PredictPage = () => {
   const [result, setResult] = useState(null);
@@ -74,26 +75,23 @@ const PredictPage = () => {
   };
 
   return (
-    <div className="pt-32 pb-24 px-4">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-bold mb-4"
-          >
-            Predict Wine <span className="text-wine-500">Quality</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-charcoal-400 max-w-2xl mx-auto"
-          >
-            Enter the physicochemical properties of your wine sample below. Our machine learning model will analyze the data to estimate its quality on a scale of 0-10.
-          </motion.p>
+    <div className="px-6 pb-32 pt-36 md:px-16 md:pt-44">
+      <header className="mb-20 grid grid-cols-1 gap-10 border-b border-charcoal-50/10 pb-16 md:grid-cols-12 md:items-end">
+        <div className="md:col-span-7">
+          <p className="eyebrow mb-8 text-wine-300">N° 03 — The tasting room</p>
+          <h1 className="font-serif text-[clamp(3.5rem,9vw,8rem)] font-light leading-[0.88] text-charcoal-50">
+            <SplitText text="Analyse" className="block" />
+            <SplitText text="a sample." delay={0.2} className="block pl-[0.5em] italic text-wine-400" />
+          </h1>
         </div>
+        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 1 }}
+          className="max-w-md leading-relaxed text-charcoal-300 md:col-span-5 md:justify-self-end">
+          Enter the lab readings of your wine, or start from a real sample. Two models estimate its quality
+          on a 0–10 scale and the chance tasters would rate it 7 or higher.
+        </motion.p>
+      </header>
 
+      <div className="mx-auto max-w-6xl">
         <PredictionForm onSubmit={handlePredict} isLoading={loading} serverErrors={fieldErrors}
           onValuesChange={() => { setResult(null); setError(null); setFieldErrors({}); }} />
 
@@ -101,18 +99,18 @@ const PredictPage = () => {
           {error && (
             <motion.div
               role="alert"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="mt-8 p-4 bg-red-900/20 border border-red-500/50 rounded-2xl flex items-center gap-3 text-red-400 max-w-4xl mx-auto"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="mt-10 flex items-center gap-3 border-l-2 border-red-400 bg-red-950/30 p-5 text-red-300"
             >
-              <AlertCircle className="w-5 h-5" />
+              <AlertCircle className="h-5 w-5 flex-shrink-0" />
               <p className="font-medium">{error}</p>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div id="prediction-result" ref={resultRef} tabIndex={-1} aria-label="Prediction results" className="mt-12 space-y-12 min-h-[200px] scroll-mt-28">
+        <div id="prediction-result" ref={resultRef} tabIndex={-1} aria-label="Prediction results" className="mt-16 min-h-[200px] scroll-mt-28 space-y-16 outline-none">
           {result && (
             <>
               <ResultSection result={result} />

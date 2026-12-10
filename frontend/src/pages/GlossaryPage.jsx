@@ -1,11 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical, Droplets, Wind } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import SplitText from '../components/ui/SplitText';
 
 const glossaryData = [
   {
     category: "Acidity & Ions",
-    icon: <FlaskConical className="w-6 h-6 text-wine-400" />,
     items: [
       {
         name: "Fixed Acidity",
@@ -31,7 +32,6 @@ const glossaryData = [
   },
   {
     category: "Preservatives",
-    icon: <Wind className="w-6 h-6 text-blue-400" />,
     items: [
       {
         name: "Free Sulfur Dioxide",
@@ -43,13 +43,12 @@ const glossaryData = [
       },
       {
         name: "Sulphates",
-        desc: "A wine additive which can contribute to sulfur dioxide gas (S02) levels, which acts as an antimicrobial and antioxidant."
+        desc: "A wine additive that can raise sulfur dioxide (SO₂) levels, which act as an antimicrobial and antioxidant."
       }
     ]
   },
   {
     category: "Texture & Composition",
-    icon: <Droplets className="w-6 h-6 text-cream-400" />,
     items: [
       {
         name: "Residual Sugar",
@@ -57,7 +56,7 @@ const glossaryData = [
       },
       {
         name: "Density",
-        desc: "The density of water is close to that of water depending on the percent alcohol and sugar content."
+        desc: "Wine's density is close to that of water; it shifts with the alcohol and sugar content."
       },
       {
         name: "Alcohol",
@@ -67,76 +66,68 @@ const glossaryData = [
   }
 ];
 
+const NUMERALS = ['I', 'II', 'III'];
+
 const GlossaryPage = () => {
+  let entry = 0;
   return (
-    <div className="pt-32 pb-24 px-4 min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-bold mb-4"
-          >
-            Chemical <span className="text-wine-500">Glossary</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-charcoal-400 max-w-2xl mx-auto"
-          >
-            Understand the physicochemical markers that our AI uses to determine the quality and character of every wine sample.
-          </motion.p>
+    <div className="px-6 pb-32 pt-36 md:px-16 md:pt-44">
+      <header className="mb-24 grid grid-cols-1 gap-10 md:grid-cols-12 md:items-end">
+        <div className="md:col-span-7">
+          <p className="eyebrow mb-8 text-wine-300">N° 02 — A short lexicon</p>
+          <h1 className="font-serif text-[clamp(3.5rem,9vw,8rem)] font-light leading-[0.88] text-charcoal-50">
+            <SplitText text="The chemistry" className="block" />
+            <SplitText text="of a glass." delay={0.2} className="block pl-[0.5em] italic text-wine-400" />
+          </h1>
         </div>
+        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 1 }}
+          className="max-w-md leading-relaxed text-charcoal-300 md:col-span-5 md:justify-self-end">
+          The eleven measurements the models read, and what each one says about the wine in your glass.
+        </motion.p>
+      </header>
 
-        <div className="space-y-16">
-          {glossaryData.map((group, groupIdx) => (
-            <section key={groupIdx}>
-              <div className="flex items-center gap-3 mb-8 border-b border-white/10 pb-4">
-                {group.icon}
-                <h2 className="text-2xl font-bold">{group.category}</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {group.items.map((item, itemIdx) => (
+      <div className="space-y-28">
+        {glossaryData.map((group, groupIdx) => (
+          <section key={group.category} aria-labelledby={`glossary-${groupIdx}`} className="grid grid-cols-1 gap-10 md:grid-cols-12">
+            <h2 id={`glossary-${groupIdx}`} className="md:sticky md:top-28 md:col-span-4 md:self-start">
+              <span className="block font-serif text-7xl italic text-wine-400/80">{NUMERALS[groupIdx]}</span>
+              <span className="mt-2 block font-serif text-4xl text-charcoal-50">{group.category}</span>
+            </h2>
+            <dl className="border-t border-charcoal-50/10 md:col-span-8">
+              {group.items.map(item => {
+                entry += 1;
+                return (
                   <motion.div
-                    key={itemIdx}
-                    initial={{ opacity: 0, y: 20 }}
+                    key={item.name}
+                    initial={{ opacity: 0, y: 24 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: itemIdx * 0.05 }}
-                    className="p-6 rounded-2xl glass-card border-white/5 hover:border-wine-500/30 transition-colors group"
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    className="group relative grid grid-cols-[3rem_1fr] gap-x-4 gap-y-3 border-b border-charcoal-50/10 py-8 sm:grid-cols-[3rem_14rem_1fr]"
                   >
-                    <h3 className="text-lg font-bold mb-3 text-wine-400 group-hover:text-wine-300 transition-colors">
-                      {item.name}
-                    </h3>
-                    <p className="text-charcoal-300 text-sm leading-relaxed">
-                      {item.desc}
-                    </p>
+                    <span aria-hidden="true" className="absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-wine-400 transition-transform duration-700 group-hover:scale-y-100" />
+                    <span aria-hidden="true" className="pl-4 pt-2 font-sans text-xs text-charcoal-500">{String(entry).padStart(2, '0')}</span>
+                    <dt className="font-serif text-3xl leading-tight text-charcoal-50 transition-transform duration-500 group-hover:translate-x-2 group-hover:italic">{item.name}</dt>
+                    <dd className="col-start-2 text-sm leading-relaxed text-charcoal-300 sm:col-start-3 sm:pt-2">{item.desc}</dd>
                   </motion.div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="mt-20 p-8 rounded-3xl bg-charcoal-900/80 border border-wine-500/20 text-center"
-        >
-          <h3 className="text-xl font-bold mb-4 italic">Ready to see the science in action?</h3>
-          <p className="text-charcoal-400 mb-8 max-w-lg mx-auto">
-            The model uses these measurements and wine type to estimate quality. Use the units shown here when entering a sample.
-          </p>
-          <a
-            href="/predict"
-            className="inline-block px-8 py-4 bg-wine-700 hover:bg-wine-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-wine-900/20"
-          >
-            Start Analyzing
-          </a>
-        </motion.div>
+                );
+              })}
+            </dl>
+          </section>
+        ))}
       </div>
+
+      <Link to="/predict" className="group mt-32 flex flex-col justify-between gap-8 border-y border-charcoal-50/10 py-16 md:flex-row md:items-center">
+        <span>
+          <span className="eyebrow block">Ready to see it in action?</span>
+          <span className="mt-4 block font-serif text-[clamp(2.5rem,6vw,5rem)] leading-none text-charcoal-50">
+            Start <span className="italic text-wine-400">analysing</span>
+          </span>
+        </span>
+        <span className="flex h-20 w-20 items-center justify-center rounded-full border border-wine-400 text-wine-400 transition-colors duration-500 group-hover:bg-wine-400 group-hover:text-ink">
+          <ArrowUpRight className="h-8 w-8 transition-transform duration-500 group-hover:rotate-45" />
+        </span>
+      </Link>
     </div>
   );
 };

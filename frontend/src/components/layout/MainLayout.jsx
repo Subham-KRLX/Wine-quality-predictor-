@@ -1,16 +1,20 @@
 import React from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import Cursor from '../ui/Cursor';
 
 const MainLayout = ({ children }) => {
   return (
-    <div className="flex flex-col min-h-screen">
-      <div className="noise-bg" />
+    <div className="flex min-h-screen flex-col">
+      <div className="noise-bg" aria-hidden="true" />
+      <Cursor />
       <Navbar />
-      <main className="flex-grow">
+      <main className="relative z-[1] flex-grow">
         {children}
       </main>
-      <Footer />
+      <div className="relative z-[1]">
+        <Footer />
+      </div>
     </div>
   );
 };

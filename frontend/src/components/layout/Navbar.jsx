@@ -1,23 +1,35 @@
 import React, { useState, useEffect } from 'react';
-import { Wine, Github, Menu, X } from 'lucide-react';
+import { Github, ArrowUpRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValueEvent, useScroll } from 'framer-motion';
+
+const navLinks = [
+  { name: 'Home', path: '/' },
+  { name: 'Predict', path: '/predict' },
+  { name: 'Glossary', path: '/glossary' },
+  { name: 'Science', path: '/#how-it-works' },
+  { name: 'Evaluation', path: '/evaluation' },
+];
+
+const REPO = 'https://github.com/Subham-KRLX/Wine-quality-predictor-';
 
 const Navbar = () => {
+  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, 'change', latest => {
+    const previous = scrollY.getPrevious() ?? 0;
+    setHidden(latest > previous && latest > 200 && !menuOpen);
+    setScrolled(latest > 40);
+  });
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
+    setMenuOpen(false);
     if (location.hash) {
-      const id = location.hash.replace('#', '');
-      const element = document.getElementById(id);
+      const element = document.getElementById(location.hash.replace('#', ''));
       if (element) {
         const timer = setTimeout(() => {
           element.scrollIntoView({
@@ -29,99 +41,109 @@ const Navbar = () => {
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
+    return undefined;
   }, [location]);
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Predict', path: '/predict' },
-    { name: 'Glossary', path: '/glossary' },
-    { name: 'Science', path: '/#how-it-works' },
-    { name: 'Evaluation', path: '/evaluation' },
-  ];
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    document.body.style.overflow = 'hidden';
+    const onKey = event => { if (event.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  const isActive = path => (path.includes('#') ? false : location.pathname === path);
 
   return (
-    <nav
-      aria-label="Main navigation"
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-charcoal-950/80 backdrop-blur-lg border-b border-white/10 py-4' : 'bg-transparent py-6'
-        }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-10 h-10 bg-wine-700 rounded-xl flex items-center justify-center group-hover:rotate-12 transition-transform shadow-lg shadow-wine-900/40">
-            <Wine className="text-white w-6 h-6" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">Vino<span className="text-wine-500">Predict</span></span>
-        </Link>
+    <>
+      <motion.nav
+        aria-label="Main navigation"
+        animate={{ y: hidden ? '-110%' : '0%' }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${scrolled && !menuOpen ? 'bg-ink/70 backdrop-blur-md' : ''}`}
+      >
+        <div className="flex items-center justify-between px-6 py-5 md:px-16">
+          <Link to="/" className="group flex items-baseline gap-3 text-charcoal-50">
+            <span className="flex h-9 w-9 items-center justify-center self-center rounded-full border border-charcoal-50/40 font-serif text-lg italic transition-colors duration-500 group-hover:border-wine-400 group-hover:text-wine-400">V</span>
+            <span className="font-serif text-2xl italic">VinoPredict</span>
+          </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-5 xl:gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              to={link.path}
-              className={`text-sm font-medium transition-colors hover:text-wine-400 ${location.pathname === link.path ? 'text-wine-500' : 'text-charcoal-200'
-                }`}
-            >
-              {link.name}
-            </Link>
-          ))}
-          <a
-            href="https://github.com/Subham-KRLX/Wine-quality-predictor-"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors border border-white/10"
-          >
-            <Github className="w-4 h-4" />
-            <span className="text-sm font-medium">Star on GitHub</span>
-          </a>
-        </div>
-
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-menu"
-          className="lg:hidden text-white"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X /> : <Menu />}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-charcoal-900 border-b border-white/10 overflow-hidden"
-          >
-            <div className="flex flex-col gap-4 p-8">
-              {navLinks.map((link) => (
+          <ul className="hidden items-center gap-10 lg:flex">
+            {navLinks.map(link => (
+              <li key={link.name}>
                 <Link
-                  key={link.name}
                   to={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-lg font-medium text-charcoal-200"
+                  aria-current={isActive(link.path) ? 'page' : undefined}
+                  className={`link-line eyebrow transition-colors hover:text-charcoal-50 ${isActive(link.path) ? 'text-charcoal-50' : ''}`}
                 >
                   {link.name}
                 </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-6">
+            <a href={REPO} target="_blank" rel="noopener noreferrer"
+              className="hidden items-center gap-2 rounded-full border border-charcoal-50/25 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.2em] text-charcoal-100 transition-colors duration-500 hover:border-charcoal-50 hover:bg-charcoal-50 hover:text-ink lg:inline-flex">
+              <Github className="h-3.5 w-3.5" /> Source
+            </a>
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen(open => !open)}
+              className="eyebrow flex items-center gap-3 text-charcoal-50 lg:hidden"
+            >
+              {menuOpen ? 'Close' : 'Menu'}
+              <span className="flex w-6 flex-col gap-1.5" aria-hidden="true">
+                <span className={`h-px w-full bg-current transition-transform duration-500 ${menuOpen ? 'translate-y-[3.5px] rotate-45' : ''}`} />
+                <span className={`h-px w-full bg-current transition-transform duration-500 ${menuOpen ? '-translate-y-[3.5px] -rotate-45' : ''}`} />
+              </span>
+            </button>
+          </div>
+        </div>
+      </motion.nav>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-wine-900 px-6 pb-10 pt-28 lg:hidden"
+          >
+            <ul className="space-y-2">
+              {navLinks.map((link, i) => (
+                <li key={link.name} className="overflow-hidden">
+                  <motion.div
+                    initial={{ y: '100%' }}
+                    animate={{ y: '0%' }}
+                    transition={{ delay: 0.3 + i * 0.07, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <Link to={link.path} onClick={() => setMenuOpen(false)}
+                      className="flex items-baseline gap-4 font-serif text-6xl text-charcoal-50">
+                      <span className="font-sans text-xs text-wine-300">0{i + 1}</span>
+                      <span className={isActive(link.path) ? 'italic text-wine-300' : ''}>{link.name}</span>
+                    </Link>
+                  </motion.div>
+                </li>
               ))}
-              <a
-                href="https://github.com/Subham-KRLX/Wine-quality-predictor-"
-                className="flex items-center gap-2 text-wine-400 font-medium"
-              >
-                <Github className="w-5 h-5" />
-                GitHub Repository
-              </a>
-            </div>
+            </ul>
+            <motion.a initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
+              href={REPO} target="_blank" rel="noopener noreferrer"
+              className="eyebrow flex items-center gap-2 text-charcoal-100">
+              View the source on GitHub <ArrowUpRight className="h-4 w-4" />
+            </motion.a>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </>
   );
 };
 

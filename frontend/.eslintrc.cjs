@@ -9,4 +9,11 @@ module.exports = {
     'react/prop-types': 'off',
     'react/no-unescaped-entities': 'off',
   },
+  overrides: [
+    {
+      // React Three Fiber elements take three.js properties that React DOM does not know
+      files: ['src/components/three/**/*.jsx'],
+      rules: { 'react/no-unknown-property': 'off' },
+    },
+  ],
 };
