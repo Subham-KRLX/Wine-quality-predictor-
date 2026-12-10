@@ -52,7 +52,6 @@ Each prediction shows the score, the label and the chance of a 7+ rating, then e
   <img src="docs/screenshots/drivers.jpg" alt="What shaped this score: likely range, model agreement and the effect of each reading" width="400">
 </p>
 <p align="center">
-  <img src="docs/screenshots/glossary.jpg" alt="Chemical glossary" width="400">
 </p>
 
 ---
