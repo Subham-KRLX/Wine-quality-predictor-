@@ -30,6 +30,21 @@ class SmokeTests(unittest.TestCase):
                 self.assertEqual(result['quality_label'], expected_label)
                 self.assertEqual(len(result['feature_importance']), 12)
 
+    def test_real_model_explains_without_changing_the_score(self):
+        report = json.loads((ROOT / 'frontend/src/data/evaluation.json').read_text())
+        with TestClient(app) as client:
+            for sample in report['samples']:
+                values = {**sample['values'], 'type': int(sample['values']['type'])}
+                result = client.post('/predict', json=values).json()
+                self.assertAlmostEqual(result['quality_score'], model.predict(WineFeatures(**values)))
+                self.assertLessEqual(result['score_low'], result['quality_score'] + 1e-9)
+                self.assertGreaterEqual(result['score_high'], result['quality_score'] - 1e-9)
+                self.assertIn(result['agreement'], ('high', 'medium', 'low'))
+                drivers = result['drivers']
+                self.assertEqual([d['feature'] for d in drivers], model.reference['feature_names'])
+                for driver in drivers:
+                    self.assertLessEqual(driver['good_low'], driver['good_high'])
+
     def test_published_dataset_checksum_matches_local_data(self):
         report = json.loads((ROOT / 'frontend/src/data/evaluation.json').read_text())
         fingerprint = hashlib.sha256()

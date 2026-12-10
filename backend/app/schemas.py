@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -45,8 +45,21 @@ class WineFeatures(BaseModel):
         }
 
 
+class Driver(BaseModel):
+    feature: str
+    value: float
+    typical: float = Field(..., description="Median reading for wines of the same type")
+    effect: float = Field(..., description="Score change caused by this reading versus the typical value")
+    good_low: float = Field(..., description="Lower quartile among wines rated 7 or higher")
+    good_high: float = Field(..., description="Upper quartile among wines rated 7 or higher")
+
+
 class PredictionResponse(BaseModel):
     quality_score: float
     quality_label: str
     good_probability: float = Field(..., ge=0, le=1, description="Estimated chance of a rating of 7 or higher")
     feature_importance: dict[str, float] = {}
+    score_low: Optional[float] = Field(None, description="10th percentile of the forest's tree scores")
+    score_high: Optional[float] = Field(None, description="90th percentile of the forest's tree scores")
+    agreement: Optional[Literal["high", "medium", "low"]] = None
+    drivers: Optional[list[Driver]] = None

@@ -40,11 +40,19 @@ def predict_quality(features: WineFeatures):
         else:
             label = "Poor"
 
+        # Extra context for the result page; the prediction stands on its own without it
+        try:
+            explanation = model.explain(features) or {}
+        except Exception:
+            logger.warning("Could not explain prediction", exc_info=True)
+            explanation = {}
+
         return PredictionResponse(
             quality_score=score,
             quality_label=label,
             good_probability=good_probability,
-            feature_importance=model.get_feature_importance()
+            feature_importance=model.get_feature_importance(),
+            **explanation,
         )
     except ModelUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

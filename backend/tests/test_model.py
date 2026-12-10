@@ -50,6 +50,19 @@ class ModelTests(unittest.TestCase):
                 self.assertEqual(result['quality_label'], label)
                 self.assertEqual(result['good_probability'], chance)
 
+    def test_explanation_is_optional(self):
+        model, scaler, names, good = self.artifacts()
+        model.predict.return_value = [5.5]
+        with patch('backend.app.model.joblib.load', side_effect=[model, scaler, names, good]):
+            service = WineModel()
+        data = WineFeatures(**WineFeatures.model_config['json_schema_extra']['example'])
+        # A model without individual trees cannot be explained, but still predicts
+        self.assertIsNone(service.explain(data))
+        with patch('backend.app.main.model', service), TestClient(app) as client:
+            result = client.post('/predict', json=WineFeatures.model_config['json_schema_extra']['example']).json()
+        self.assertEqual(result['quality_score'], 5.5)
+        self.assertIsNone(result['drivers'])
+
     def test_unavailable_model_returns_503(self):
         with patch('backend.app.model.joblib.load', side_effect=FileNotFoundError()), self.assertLogs('backend.app.model', level='ERROR'):
             service = WineModel()
