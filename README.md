@@ -4,7 +4,7 @@
 [![API Docs](https://img.shields.io/badge/API-FastAPI-blue?style=for-the-badge)](https://wine-quality-backend.onrender.com/docs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-A full-stack machine learning application designed to predict wine quality using physicochemical analysis. VinoPredict estimates a quality score with a Random Forest and uses a separate Extra Trees classifier to spot good wines (rated 7 or higher), served through a React interface and FastAPI backend.
+A full-stack machine learning application that predicts wine quality from physicochemical analysis. VinoPredict estimates a quality score with a Random Forest, uses a separate Extra Trees classifier to spot good wines (rated 7 or higher), and explains every result: a likely range, how closely the model agrees with itself, and which readings moved the score. It is served through a React interface with a scroll-driven 3D story and a FastAPI backend.
 
 ## Quick Links
 
@@ -29,20 +29,30 @@ The trade-off is more false alarms: about 4 in 10 Good labels are wrong. The dat
 1. The user enters 11 physicochemical measurements and selects the wine type.
 2. The React frontend sends the sample to the FastAPI prediction endpoint.
 3. A Random Forest estimates the quality score, and an Extra Trees classifier estimates the chance of a 7+ rating.
-4. The API returns the score, that chance, a label, and feature importance values.
+4. The API explains the score without changing it:
+   - **Likely range**: the 10th to 90th percentile of the forest's 100 tree scores.
+   - **Model agreement**: high, medium or low, from how much the trees disagree. On the dataset, the average error is about 0.26 points where agreement is high and 0.56 where it is low.
+   - **Score drivers**: each reading is swapped for the typical value of its wine type, and the change in score shows how much that reading moved the estimate.
+   - **Comparison**: each reading is set against the middle half of wines rated 7 or higher.
+5. The results page shows the score, the label, the chance of a 7+ rating and a plain-language summary of what shaped the score.
 
 ---
 
 ## 📸 Application Preview
 
-The screenshots below show the landing page, prediction result, glossary, and science explanation views.
+The home page tells the story in 3D: as you scroll, the bottle turns, its label fills with the readings, and it pours into a glass.
 <p align="center">
-  <img src="docs/screenshots/landing_page.png" alt="Landing Page" width="400">
-  <img src="docs/screenshots/prediction.png" alt="Prediction result showing a Good label and a 78% chance of a 7+ rating" width="400">
+  <img src="docs/screenshots/landing_page.jpg" alt="Home page with the headline Taste, measured. and a 3D wine bottle" width="400">
+  <img src="docs/screenshots/science.jpg" alt="Scroll story: the bottle pours wine into a glass" width="400">
+</p>
+
+Each prediction shows the score, the label and the chance of a 7+ rating, then explains what shaped it.
+<p align="center">
+  <img src="docs/screenshots/prediction.jpg" alt="Prediction result: 6.78 out of 10, Good, with a 68% chance of a 7+ rating" width="400">
+  <img src="docs/screenshots/drivers.jpg" alt="What shaped this score: likely range, model agreement and the effect of each reading" width="400">
 </p>
 <p align="center">
-  <img src="docs/screenshots/glossary.png" alt="Chemical Glossary" width="400">
-  <img src="docs/screenshots/science.png" alt="Behind the Science" width="400">
+  <img src="docs/screenshots/glossary.jpg" alt="Chemical glossary" width="400">
 </p>
 
 ---
@@ -51,6 +61,8 @@ The screenshots below show the landing page, prediction result, glossary, and sc
 
 - **🎯 Quality Score**: Estimate wine quality from 11 physicochemical properties and the wine type.
 - **🏅 Good-Wine Detection**: See the estimated chance that tasters would rate a wine 7 or higher.
+- **🧭 Explained Results**: A likely score range, the model's agreement, a plain-language summary and the effect of each reading, compared with highly rated wines.
+- **🍾 3D Scroll Story**: A real-time 3D bottle and glass, built with Three.js, that walks through how the prediction works.
 - **📚 Chemical Glossary**: Interactive guide to understanding the impact of pH, acidity, and alcohol levels.
 - **🔬 Science-Driven**: Powered by scikit-learn models trained on the UCI Wine Quality dataset. Scores are estimates learned from chemical measurements and human sensory ratings.
 - **📱 Responsive Design**: Seamless experience across desktop and mobile devices.
@@ -62,6 +74,8 @@ The screenshots below show the landing page, prediction result, glossary, and sc
 ### Frontend
 - **Framework**: [React](https://react.dev/) + [Vite](https://vite.dev/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **3D**: [Three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/)
+- **Animation**: [Framer Motion](https://motion.dev/)
 - **State Management**: React Hooks
 - **Deployment**: Vercel
 
@@ -89,7 +103,7 @@ Wine-quality-predictor-
 ├── frontend/           # Vite + React UI
 │   ├── src/            # Components & Styles
 │   └── public/         # Static assets
-├── ml_pipeline/        # Model training scripts
+├── ml_pipeline/        # Model training, evaluation and reference scripts
 ├── docs/               # Documentation & Screenshots
 └── docker-compose.yml  # Container orchestration
 ```
@@ -127,6 +141,9 @@ pip install -r requirements.txt
 # Train the model (required for the first run)
 python ml_pipeline/train_model.py
 python -m ml_pipeline.train_good_classifier
+
+# Rebuild the figures used to explain predictions (after retraining)
+python -m ml_pipeline.build_reference
 
 # Start the server
 uvicorn backend.app.main:app --reload
@@ -177,7 +194,19 @@ The primary prediction endpoint is:
 POST /predict
 ```
 
-The response includes the predicted `quality_score`, its `quality_label`, the `good_probability` (estimated chance of a 7+ rating), and the model's `feature_importance` values.
+The response includes:
+
+| Field | Meaning |
+| --- | --- |
+| `quality_score` | Predicted quality from 0 to 10 |
+| `quality_label` | Good, Medium or Poor |
+| `good_probability` | Estimated chance of a 7+ rating |
+| `feature_importance` | The model's overall importance for each feature |
+| `score_low`, `score_high` | Likely range: 10th and 90th percentile of the forest's tree scores |
+| `agreement` | `high`, `medium` or `low`, from the spread of the tree scores |
+| `drivers` | For each reading: its value, the typical value for the wine type, its `effect` on the score, and the middle half (`good_low` to `good_high`) of wines rated 7 or higher |
+
+The explanation fields are optional. They are left out if `backend/models/reference.json` is missing, and the prediction itself is never changed by them.
 
 Use the interactive FastAPI docs at `http://localhost:8000/docs` to test sample wine inputs during local development.
 
