@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import PredictionForm from '../components/sections/PredictionForm';
 import ResultSection from '../components/sections/ResultSection';
 import FeatureImportanceSection from '../components/sections/FeatureImportanceSection';
+import ScoreDrivers from '../components/sections/ScoreDrivers';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { requestPrediction } from '../lib/prediction';
@@ -114,6 +115,7 @@ const PredictPage = () => {
           {result && (
             <>
               <ResultSection result={result} />
+              <ScoreDrivers result={result} />
               <FeatureImportanceSection
                 key={result.quality_score}
                 importanceData={result.feature_importance}
